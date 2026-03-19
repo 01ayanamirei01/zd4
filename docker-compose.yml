@@ -1,0 +1,42 @@
+version: "3.9"
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+
+  post_service:
+    build: ./post_service
+    ports:
+      - "5001:5001"
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      SERVICE_PORT: 5001
+    depends_on:
+      - rabbitmq
+
+  user_service:
+    build: ./user_service
+    ports:
+      - "5002:5002"
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      SERVICE_PORT: 5002
+    depends_on:
+      - rabbitmq
+
+  notification_service:
+    build: ./notification_service
+    ports:
+      - "5003:5003"
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      SERVICE_PORT: 5003
+    depends_on:
+      - rabbitmq
